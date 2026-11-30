@@ -371,6 +371,21 @@ p.email{margin:0 0 1rem}
 @media (max-width:900px){.sho-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.bk{grid-template-columns:1fr}.bk img{max-width:240px}.sho-colls{grid-template-columns:1fr}.sho-sec .sho-banner img{aspect-ratio:1/1}}
 @media (prefers-reduced-motion:reduce){.sc-img img,.si-img img{transition:none}}
+
+/* MONIEGA music player: starts on the visitor's first tap or click, pause any time */
+.mp{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:.7rem;padding:.5rem .95rem .5rem .5rem;border-radius:999px;background:rgba(10,20,34,.92);color:#F6F7F4;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:var(--display);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mp button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--seed);color:var(--fig);flex:none}
+.mp button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mp svg{width:16px;height:16px}
+.mp .t{line-height:1.15;font-size:.82rem}
+.mp .t b{display:block;font-size:.92rem;font-weight:650}
+.mp .bars{display:flex;gap:2px;align-items:flex-end;height:14px}
+.mp .bars i{width:3px;background:var(--seed);height:4px;border-radius:1px}
+.mp.on .bars i{animation:mpb 1s ease-in-out infinite}
+.mp.on .bars i:nth-child(2){animation-delay:.2s}.mp.on .bars i:nth-child(3){animation-delay:.4s}
+@keyframes mpb{50%{height:14px}}
+@media (prefers-reduced-motion:reduce){.mp.on .bars i{animation:none;height:10px}}
+@media (max-width:520px){.mp .t span{display:none}}
 </style>
 </head>
 <body>
@@ -774,6 +789,30 @@ p.email{margin:0 0 1rem}
   };
   requestAnimationFrame(frame);
 }
+</script>
+
+<div class="mp" id="mp" role="region" aria-label="Music player">
+  <button id="mpBtn" type="button" aria-label="Play Money Homerun by MONIEGA" aria-pressed="false">
+    <svg id="mpIco" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>
+  </button>
+  <div class="t"><b>Money Homerun</b><span>MONIEGA</span></div>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+  <audio id="mpAudio" src="audio/money-homerun.mp3" preload="none" loop></audio>
+</div>
+<script>
+(function(){
+  var a=document.getElementById('mpAudio'),b=document.getElementById('mpBtn'),w=document.getElementById('mp'),ico=document.getElementById('mpIco');
+  var PLAY='<path fill="currentColor" d="M4 2.5v11l9-5.5z"/>',PAUSE='<path fill="currentColor" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>';
+  var stopped=false; try{stopped=sessionStorage.getItem('mpStopped')==='1'}catch(e){}
+  a.volume=0.55;
+  function ui(on){w.classList.toggle('on',on);ico.innerHTML=on?PAUSE:PLAY;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Pause':'Play')+' Money Homerun by MONIEGA');}
+  function play(){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+  a.addEventListener('play',function(){ui(true)});a.addEventListener('pause',function(){ui(false)});
+  b.addEventListener('click',function(e){e.stopPropagation();if(a.paused){stopped=false;try{sessionStorage.removeItem('mpStopped')}catch(x){}play();}else{stopped=true;try{sessionStorage.setItem('mpStopped','1')}catch(x){}a.pause();}});
+  function first(e){if(w.contains(e.target))return;off();if(!stopped&&a.paused)play();}
+  function off(){['pointerdown','keydown','touchstart'].forEach(function(t){document.removeEventListener(t,first,true)});}
+  if(!stopped)['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,first,true)});
+})();
 </script>
 </body>
 </html>
