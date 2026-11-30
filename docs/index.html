@@ -373,7 +373,7 @@ p.email{margin:0 0 1rem}
 @media (prefers-reduced-motion:reduce){.sc-img img,.si-img img{transition:none}}
 
 /* MONIEGA music player: starts on the visitor's first tap or click, pause any time */
-.mp{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:.7rem;padding:.5rem .95rem .5rem .5rem;border-radius:999px;background:rgba(10,20,34,.92);color:#F6F7F4;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:var(--display);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mp{position:fixed;left:16px;bottom:16px;z-index:60;display:none;align-items:center;gap:.7rem;padding:.5rem .95rem .5rem .5rem;border-radius:999px;background:rgba(10,20,34,.92);color:#F6F7F4;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:var(--display);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .mp button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--seed);color:var(--fig);flex:none}
 .mp button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mp svg{width:16px;height:16px}
@@ -384,6 +384,7 @@ p.email{margin:0 0 1rem}
 .mp.on .bars i{animation:mpb 1s ease-in-out infinite}
 .mp.on .bars i:nth-child(2){animation-delay:.2s}.mp.on .bars i:nth-child(3){animation-delay:.4s}
 @keyframes mpb{50%{height:14px}}
+.mp.shown{display:flex}
 @media (prefers-reduced-motion:reduce){.mp.on .bars i{animation:none;height:10px}}
 @media (max-width:520px){.mp .t span{display:none}}
 </style>
@@ -809,9 +810,8 @@ p.email{margin:0 0 1rem}
   function play(){var p=a.play();if(p&&p.catch)p.catch(function(){});}
   a.addEventListener('play',function(){ui(true)});a.addEventListener('pause',function(){ui(false)});
   b.addEventListener('click',function(e){e.stopPropagation();if(a.paused){stopped=false;try{sessionStorage.removeItem('mpStopped')}catch(x){}play();}else{stopped=true;try{sessionStorage.setItem('mpStopped','1')}catch(x){}a.pause();}});
-  function first(e){if(w.contains(e.target))return;off();if(!stopped&&a.paused)play();}
-  function off(){['pointerdown','keydown','touchstart'].forEach(function(t){document.removeEventListener(t,first,true)});}
-  if(!stopped)['pointerdown','keydown','touchstart'].forEach(function(t){document.addEventListener(t,first,true)});
+  // Music starts only when a visitor clicks a "Film and music" link
+  document.querySelectorAll('a[href="#film"]').forEach(function(l){l.addEventListener('click',function(){w.classList.add('shown');if(a.paused){stopped=false;play();}});});
 })();
 </script>
 </body>
