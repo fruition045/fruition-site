@@ -811,7 +811,12 @@ p.email{margin:0 0 1rem}
   a.addEventListener('play',function(){ui(true)});a.addEventListener('pause',function(){ui(false)});
   b.addEventListener('click',function(e){e.stopPropagation();if(a.paused){stopped=false;try{sessionStorage.removeItem('mpStopped')}catch(x){}play();}else{stopped=true;try{sessionStorage.setItem('mpStopped','1')}catch(x){}a.pause();}});
   // Music starts only when a visitor clicks a "Film and music" link
-  document.querySelectorAll('a[href="#film"]').forEach(function(l){l.addEventListener('click',function(){w.classList.add('shown');if(a.paused){stopped=false;play();}});});
+  var fadeT=null;
+  function start(){clearInterval(fadeT);a.volume=0.55;w.classList.add('shown');if(a.paused){stopped=false;play();}}
+  function fadeOut(){if(a.paused)return;clearInterval(fadeT);fadeT=setInterval(function(){if(a.volume>0.06){a.volume=Math.max(0,a.volume-0.06);}else{clearInterval(fadeT);a.pause();a.volume=0.55;}},60);}
+  document.querySelectorAll('a[href="#film"]').forEach(function(l){l.addEventListener('click',start);});
+  // Clicking any other section link stops the music
+  document.querySelectorAll('a[href^="#"]:not([href="#film"]),a[href^="/"]').forEach(function(l){l.addEventListener('click',fadeOut);});
 })();
 </script>
 </body>
